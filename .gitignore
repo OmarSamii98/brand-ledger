@@ -1,0 +1,14 @@
+node_modules/
+client/dist/
+data/
+.tmp-*/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+!.env.example
+
+# local-only files
+CLAUDE.md
+.claude/settings.local.json
