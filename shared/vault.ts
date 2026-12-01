@@ -9,7 +9,8 @@
  */
 
 export interface VaultEntry {
-  email: string;
+  /** SHA-256 of the normalised email — the plain email is never published. */
+  emailHash: string;
   slot: number;
   salt: string;
   iv: string;
@@ -35,6 +36,13 @@ export const VAULT_ITERATIONS = 600_000;
 export const MIN_VAULT_PASSWORD = 10;
 
 const subtle = () => globalThis.crypto.subtle;
+
+export const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
+export async function hashEmail(email: string): Promise<string> {
+  const digest = await subtle().digest('SHA-256', new TextEncoder().encode(`brand-ledger:${normalizeEmail(email)}`));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
 
 export function toB64(bytes: Uint8Array): string {
   let s = '';
@@ -64,19 +72,19 @@ export async function sealSecret(email: string, password: string, secret: VaultS
   const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));
   const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveKey(password, salt, iterations);
-  const normalized = email.trim().toLowerCase();
+  const normalized = normalizeEmail(email);
   const plaintext = new TextEncoder().encode(JSON.stringify(secret));
   // The email is bound as additional data, so an entry cannot be moved to another email.
   const ct = await subtle().encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(normalized) }, key, plaintext);
-  return { email: normalized, slot: secret.slot, salt: toB64(salt), iv: toB64(iv), data: toB64(new Uint8Array(ct)), iterations };
+  return { emailHash: await hashEmail(normalized), slot: secret.slot, salt: toB64(salt), iv: toB64(iv), data: toB64(new Uint8Array(ct)), iterations };
 }
 
 /** Returns the secret, or null if the password is wrong. */
-export async function openSecret(entry: VaultEntry, password: string): Promise<VaultSecret | null> {
+export async function openSecret(entry: VaultEntry, email: string, password: string): Promise<VaultSecret | null> {
   try {
     const key = await deriveKey(password, fromB64(entry.salt), entry.iterations);
     const pt = await subtle().decrypt(
-      { name: 'AES-GCM', iv: fromB64(entry.iv) as BufferSource, additionalData: new TextEncoder().encode(entry.email) },
+      { name: 'AES-GCM', iv: fromB64(entry.iv) as BufferSource, additionalData: new TextEncoder().encode(normalizeEmail(email)) },
       key,
       fromB64(entry.data) as BufferSource,
     );

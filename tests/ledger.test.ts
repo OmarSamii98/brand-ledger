@@ -5,7 +5,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ApiProblem, createLedger, handle, type Ledger } from '../shared/ledger';
-import { openSecret, sealSecret } from '../shared/vault';
+import { hashEmail, openSecret, sealSecret } from '../shared/vault';
 import { expensesCsv } from '../shared/exports';
 import { GitHubConflict, GitHubRepo } from '../client/src/github/github';
 import { startMockGitHub, type MockGitHub } from './mock-github';
@@ -118,11 +118,12 @@ test('filters, search, sorting, reports, categories and CSV export', () => {
 
 test('vault: correct password opens the key, wrong password and moved entries do not', async () => {
   const entry = await sealSecret('Omar@Brand.test', 'correct horse battery', { token: 'github_pat_TEST', slot: 1 }, 1000);
-  assert.equal(entry.email, 'omar@brand.test');
+  assert.equal(entry.emailHash, await hashEmail(' OMAR@brand.test'));
   assert.ok(!JSON.stringify(entry).includes('github_pat_TEST'), 'key is not stored in plain text');
-  assert.deepEqual(await openSecret(entry, 'correct horse battery'), { token: 'github_pat_TEST', slot: 1 });
-  assert.equal(await openSecret(entry, 'wrong password!!'), null);
-  assert.equal(await openSecret({ ...entry, email: 'eve@evil.test' }, 'correct horse battery'), null);
+  assert.ok(!JSON.stringify(entry).toLowerCase().includes('omar@'), 'email is not published in plain text');
+  assert.deepEqual(await openSecret(entry, 'omar@brand.test', 'correct horse battery'), { token: 'github_pat_TEST', slot: 1 });
+  assert.equal(await openSecret(entry, 'omar@brand.test', 'wrong password!!'), null);
+  assert.equal(await openSecret(entry, 'eve@evil.test', 'correct horse battery'), null, 'entry is bound to its email');
 });
 
 // ---------------------------------------------------------------- against a mock GitHub API

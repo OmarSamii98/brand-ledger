@@ -6,7 +6,7 @@
  *  - Sync: polls GitHub every ~10s (cheap 304s) and announces partner changes
  */
 import { handle, isMutation, toProblem, type Ledger, ApiProblem, exportExpenses, financeOf, buildReport, buildLedgerRows, listSettlements } from '../../../shared/ledger';
-import { openSecret, type Vault } from '../../../shared/vault';
+import { hashEmail, openSecret, type Vault } from '../../../shared/vault';
 import { expensesCsv, fileStamp, reportWorkbook, settlementsCsv } from '../../../shared/exports';
 import { expenseQuerySchema, rangeQuerySchema } from '../../../shared/schemas';
 import { ALLOWED_UPLOAD_TYPES, MAX_UPLOAD_BYTES } from '../../../shared/constants';
@@ -216,9 +216,10 @@ async function route(path: string, method: string, body: unknown, form: FormData
 async function login({ email, password, remember }: { email: string; password: string; remember?: boolean }) {
   const vault = await loadVault();
   if (!vault) throw new ApiProblem(400, 'This workspace has not been set up yet.');
-  const entry = vault.entries.find((e) => e.email === String(email ?? '').trim().toLowerCase());
+  const h = await hashEmail(String(email ?? ''));
+  const entry = vault.entries.find((e) => e.emailHash === h);
   // Always run the key derivation so timing doesn't reveal which emails exist.
-  const secret = await openSecret(entry ?? { ...vault.entries[0], email: '' }, String(password ?? ''));
+  const secret = await openSecret(entry ?? vault.entries[0], entry ? String(email) : '', String(password ?? ''));
   if (!entry || !secret) throw new ApiProblem(401, 'Incorrect email or password.');
   signOutLocal();
   session = { token: secret.token, slot: secret.slot };
