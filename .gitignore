@@ -13,3 +13,4 @@ data/
 CLAUDE.md
 .claude/settings.local.json
 client/dist-pages/
+partner-passwords.txt

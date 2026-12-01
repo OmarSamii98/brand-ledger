@@ -19,6 +19,13 @@ import { MIN_VAULT_PASSWORD, sealSecret, type Vault } from '../shared/vault';
 import { pagesConfig, run } from './pages-config';
 
 const cfg = pagesConfig();
+
+/** Optional prefill: --brand "Name" --p1 "Name" --p1-email a@b.c --p2 "Name" --p2-email d@e.f */
+const argv = process.argv.slice(2);
+const flag = (name: string) => {
+  const i = argv.indexOf(`--${name}`);
+  return i >= 0 ? argv[i + 1]?.trim() || undefined : undefined;
+};
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
 let muted = false;
 const rlo = rl as unknown as { _writeToOutput: (s: string) => void; output: NodeJS.WriteStream };
@@ -55,9 +62,27 @@ async function askRequired(q: string, def?: string, valid?: (v: string) => strin
 
 const emailOk = (v: string) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? null : 'Enter a valid email address.');
 
-async function askPassword(who: string) {
+/** Strong, readable random password, e.g. "Kq7m-x2Pa-9vRt-Lw4e". */
+function generatePassword() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const chars = [...bytes].map((b) => alphabet[b % alphabet.length]).join('');
+  return chars.match(/.{4}/g)!.join('-');
+}
+
+const generated: { name: string; email: string; password: string }[] = [];
+
+async function askPassword(who: string, email: string) {
   for (;;) {
-    const p1 = await ask(`  New password for ${who} (min ${MIN_VAULT_PASSWORD} characters, hidden)`, { hidden: true });
+    const p1 = await ask(`  Password for ${who} — press Enter to auto-generate a strong one (or type one, min ${MIN_VAULT_PASSWORD} chars, hidden)`, {
+      hidden: true,
+    });
+    if (!p1) {
+      const pw = generatePassword();
+      generated.push({ name: who, email, password: pw });
+      console.log('  ✔ Strong password generated (saved to partner-passwords.txt at the end).');
+      return pw;
+    }
     if (p1.length < MIN_VAULT_PASSWORD) {
       console.log(`  ✖ Use at least ${MIN_VAULT_PASSWORD} characters — longer is safer.`);
       continue;
@@ -131,11 +156,19 @@ async function main() {
     console.log('  Your data will be kept. You can update sign-in emails and set new passwords.\n');
   } else {
     console.log(bold('Step 2 — your workspace'));
-    const brand = await askRequired('  Brand name');
-    const p1n = await askRequired('  Partner 1 full name (you)');
-    const p1e = await askRequired('  Partner 1 email (used to sign in)', undefined, emailOk);
-    const p2n = await askRequired('  Partner 2 full name');
-    const p2e = await askRequired('  Partner 2 email (used to sign in)', undefined, (v) =>
+    const pre = async (f: string, q: string, valid?: (v: string) => string | null) => {
+      const v = flag(f);
+      if (v && !valid?.(v)) {
+        console.log(`  ${q}: ${bold(v)}`);
+        return v;
+      }
+      return askRequired(`  ${q}`, undefined, valid);
+    };
+    const brand = await pre('brand', 'Brand name');
+    const p1n = await pre('p1', 'Partner 1 full name (you)');
+    const p1e = await pre('p1-email', 'Partner 1 email (used to sign in)', emailOk);
+    const p2n = await pre('p2', 'Partner 2 full name');
+    const p2e = await pre('p2-email', 'Partner 2 email (used to sign in)', (v) =>
       emailOk(v) ?? (v.toLowerCase() === p1e.toLowerCase() ? 'Each partner needs a different email.' : null),
     );
     ledger = createLedger(brand, [
@@ -156,7 +189,7 @@ async function main() {
   console.log(`\n${bold('Step 3 — passwords')}`);
   console.log(dim('  Share Partner 2’s password with them privately.\n'));
   const passwords: string[] = [];
-  for (const p of partners) passwords.push(await askPassword(p.name));
+  for (const p of partners) passwords.push(await askPassword(p.name, p.email));
   rl.close();
 
   // ---- 3. save data, vault, publish
@@ -185,6 +218,20 @@ async function main() {
     run('git', ['push', '-q', 'origin', 'HEAD'], { quiet: true });
   } catch {
     /* nothing to commit or offline — the live site already has the vault */
+  }
+
+  if (generated.length) {
+    const file = path.join(process.cwd(), 'partner-passwords.txt');
+    fs.writeFileSync(
+      file,
+      [
+        `Brand Ledger sign-in details — ${cfg.siteUrl}`,
+        'Keep this file private. Send your partner their line through a private channel, then delete this file.',
+        '',
+        ...generated.map((g) => `${g.name}\n  email:    ${g.email}\n  password: ${g.password}\n`),
+      ].join('\n'),
+    );
+    console.log(`  ✔ Generated passwords saved to ${bold(file)} (not uploaded anywhere)`);
   }
 
   console.log(`${bold('All done!')}`);
