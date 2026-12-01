@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { get, ApiError } from './api';
+import { IS_GITHUB } from './mode';
 import type { Me, Partner } from './types';
 import { useToast } from '../components/Toast';
 
@@ -42,6 +43,29 @@ export function SessionProvider({ me, children }: { me: Me; children: ReactNode 
   toastRef.current = toast;
 
   useEffect(() => {
+    if (!IS_GITHUB) return;
+    // GitHub edition: the backend polls the data repo and reports partner changes.
+    let unsub: (() => void) | undefined;
+    let cancelled = false;
+    import('../github/backend').then(({ subscribe }) => {
+      if (cancelled) return;
+      setConnected(true);
+      unsub = subscribe((e) => {
+        if (e.type === 'status') setConnected(e.connected);
+        else {
+          qc.invalidateQueries();
+          if (e.actorId !== meId) toastRef.current.show({ tone: 'info', title: 'Live update', message: e.summary });
+        }
+      });
+    });
+    return () => {
+      cancelled = true;
+      unsub?.();
+    };
+  }, [qc, meId]);
+
+  useEffect(() => {
+    if (IS_GITHUB) return;
     let es: EventSource | null = null;
     let retry: ReturnType<typeof setTimeout> | undefined;
     let closed = false;

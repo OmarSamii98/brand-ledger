@@ -5,6 +5,7 @@ import { ApiError, post } from '../lib/api';
 import { useSetupStatus } from '../App';
 import { Button, Field, Input, PageLoader } from '../components/ui';
 import { AuthShell } from './AuthShell';
+import { IS_GITHUB } from '../lib/mode';
 
 const blank = { name: '', email: '', password: '' };
 
@@ -21,6 +22,18 @@ export function SetupPage() {
 
   if (setup.isLoading) return <PageLoader />;
   if (setup.data && !setup.data.needsSetup) return <Navigate to="/login" replace />;
+  if (IS_GITHUB)
+    return (
+      <AuthShell title="Almost ready" subtitle="This workspace hasn’t been set up yet.">
+        <div className="space-y-3 rounded-2xl border border-line bg-surface p-5 text-sm leading-relaxed text-ink-2 shadow-card">
+          <p>
+            Partner 1 finishes setup once, from the project folder on their computer, by running{' '}
+            <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[12.5px]">npm run github:setup</code>.
+          </p>
+          <p>It asks for the brand name, both partners’ names, emails and passwords, then publishes the site. Reload this page afterwards to sign in.</p>
+        </div>
+      </AuthShell>
+    );
 
   const update = (i: number, k: keyof typeof blank, v: string) => setPartners((ps) => ps.map((p, j) => (j === i ? { ...p, [k]: v } : p)));
 

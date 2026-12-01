@@ -6,6 +6,7 @@ import { useSetupStatus } from '../App';
 import { useMeQuery } from '../lib/session';
 import { Button, Field, Input, PageLoader } from '../components/ui';
 import { AuthShell } from './AuthShell';
+import { IS_GITHUB } from '../lib/mode';
 
 export function LoginPage() {
   const [email, setEmail] = useState('');
@@ -55,7 +56,11 @@ export function LoginPage() {
         <Button type="submit" variant="primary" className="w-full" loading={loading}>
           Sign in
         </Button>
-        <p className="text-center text-xs text-ink-3">Forgot your password? Ask whoever hosts the app to run the reset-password command.</p>
+        <p className="text-center text-xs text-ink-3">
+          {IS_GITHUB
+            ? 'Forgot your password? Partner 1 can set a new one by re-running the setup command.'
+            : 'Forgot your password? Ask whoever hosts the app to run the reset-password command.'}
+        </p>
       </form>
     </AuthShell>
   );

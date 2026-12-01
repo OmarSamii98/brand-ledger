@@ -25,6 +25,7 @@ import {
 } from '../components/ui';
 import { BalanceStatus, BalanceTable } from '../components/finance';
 import { useToast } from '../components/Toast';
+import { DownloadButton } from '../lib/files';
 
 interface SettlementData {
   summary: FinanceSummary;
@@ -68,9 +69,9 @@ export function SettlementPage() {
         subtitle="Who has paid more, who has paid less, and what it takes to get back to 50/50."
         actions={
           <>
-            <a href="/api/export/settlements.csv" download>
-              <Button icon={<Download className="size-4" />}>Export CSV</Button>
-            </a>
+            <DownloadButton path="/export/settlements.csv" icon={<Download className="size-4" />}>
+              Export CSV
+            </DownloadButton>
             <Button variant="primary" icon={<HandCoins className="size-4" />} onClick={() => setRecording(true)}>
               Record reimbursement
             </Button>

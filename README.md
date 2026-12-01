@@ -2,7 +2,30 @@
 
 A full-stack web app for two business partners to track every expense of launching and running their clothing brand, see exactly what each partner has contributed against their 50% share, and settle up.
 
-## Quick start
+**Live site (GitHub Pages):** https://omarsamii98.github.io/brand-ledger/
+
+## GitHub edition (free hosting, no server)
+
+The same app also builds as a static site for **GitHub Pages**, with all data in a **private GitHub repository** (`brand-ledger-data`):
+
+- `ledger.json` holds every expense, settlement, category and activity entry; `receipts/` holds uploaded receipts. Every save is a commit, so the data repo's history is a permanent, restorable audit trail.
+- Partners sign in with **email + password**; no GitHub account is needed. Behind the scenes, one GitHub access key (limited to the data repo only) is stored in [`client/public/vault.json`](client/public/vault.json) **encrypted separately with each partner's password** (PBKDF2-SHA256 600k → AES-256-GCM), and decrypted in the browser on sign-in.
+- The same ledger engine ([`shared/ledger.ts`](shared/ledger.ts)) and finance rules run in the browser. Simultaneous saves are detected by GitHub's file versioning and retried automatically. The other partner's changes appear within ~10 seconds.
+
+**One-time setup (Partner 1, from this folder):**
+
+```powershell
+npm.cmd install
+npm.cmd run github:setup
+```
+
+It opens GitHub to create the access key (choose *Only select repositories → brand-ledger-data*, *Contents: Read and write*), then asks for the brand name and both partners' names, emails and passwords, saves the data and publishes the site. Re-run it anytime to **change passwords or sign-in emails**; existing data is kept.
+
+Publish code changes with `npm.cmd run deploy:pages`. (`npm.cmd` avoids PowerShell's script-execution policy; `npm` works in other shells.)
+
+**Security notes:** use strong passwords (at least 10 characters, enforced). The encrypted vault is public, so a weak password could be guessed offline, and that would expose only the data repo. If you ever suspect that, revoke the key in GitHub → Settings → Developer settings → Fine-grained tokens and re-run setup.
+
+## Node server edition — quick start
 
 Requires **Node.js 22.13+** (uses Node's built-in SQLite — no database server to install).
 

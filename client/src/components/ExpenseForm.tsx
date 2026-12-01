@@ -7,6 +7,7 @@ import { useSession } from '../lib/session';
 import type { Expense } from '../lib/types';
 import { ALLOWED_UPLOAD_TYPES, MAX_UPLOAD_BYTES, centsToInput, fileSize, formatEGP, todayISO, toCents } from '../lib/format';
 import { Avatar, Button, Field, Input, Modal, Select, Textarea, cx } from './ui';
+import { AttachmentAnchor } from '../lib/files';
 import { useToast } from './Toast';
 
 interface Props {
@@ -276,7 +277,7 @@ export function ExpenseForm({ open, onClose, expense }: Props) {
           {(existing.length > 0 || files.length > 0) && (
             <ul className="mt-2 divide-y divide-line rounded-xl border border-line">
               {existing.map((a) => (
-                <FileRow key={`e${a.id}`} name={a.name} size={a.size} mime={a.mimeType} href={`/api/attachments/${a.id}`} onRemove={() => removeExisting(a.id)} />
+                <FileRow key={`e${a.id}`} name={a.name} size={a.size} mime={a.mimeType} attachmentId={a.id} onRemove={() => removeExisting(a.id)} />
               ))}
               {files.map((f, i) => (
                 <FileRow key={`n${i}`} name={f.name} size={f.size} mime={f.type} pending onRemove={() => setFiles((xs) => xs.filter((_, j) => j !== i))} />
@@ -289,15 +290,15 @@ export function ExpenseForm({ open, onClose, expense }: Props) {
   );
 }
 
-function FileRow({ name, size, mime, href, pending, onRemove }: { name: string; size: number; mime: string; href?: string; pending?: boolean; onRemove: () => void }) {
+function FileRow({ name, size, mime, attachmentId, pending, onRemove }: { name: string; size: number; mime: string; attachmentId?: number; pending?: boolean; onRemove: () => void }) {
   const Icon = mime.startsWith('image/') ? ImageIcon : mime === 'application/pdf' ? FileText : Paperclip;
   return (
     <li className="flex items-center gap-3 px-3 py-2">
       <Icon className="size-4 shrink-0 text-ink-3" />
-      {href ? (
-        <a href={href} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate text-sm text-ink hover:underline">
+      {attachmentId ? (
+        <AttachmentAnchor id={attachmentId} name={name} className="min-w-0 flex-1 truncate text-left text-sm text-ink hover:underline">
           {name}
-        </a>
+        </AttachmentAnchor>
       ) : (
         <span className="min-w-0 flex-1 truncate text-sm text-ink">{name}</span>
       )}

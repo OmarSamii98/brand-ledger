@@ -12,3 +12,4 @@ data/
 # local-only files
 CLAUDE.md
 .claude/settings.local.json
+client/dist-pages/

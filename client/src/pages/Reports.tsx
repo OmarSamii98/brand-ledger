@@ -6,8 +6,9 @@ import { get, qs } from '../lib/api';
 import { useSession } from '../lib/session';
 import type { Report } from '../lib/types';
 import { formatDate, formatEGP, isoOf, monthLabel, pct } from '../lib/format';
-import { Button, Card, CardHeader, ErrorState, Input, Money, PageHeader, PageLoader, Segmented, cx } from '../components/ui';
+import { Card, CardHeader, ErrorState, Input, Money, PageHeader, PageLoader, Segmented, cx } from '../components/ui';
 import { CategoryBars, GroupBars, MonthlyChart, PartnerCompareChart } from '../components/charts';
+import { DownloadButton } from '../lib/files';
 
 type Preset = 'all' | 'month' | '3m' | 'year' | 'custom';
 
@@ -47,14 +48,12 @@ export function ReportsPage() {
         subtitle="Where the brand’s money is going, and who is funding it."
         actions={
           <>
-            <a href={`/api/export/report.xlsx${query}`} download>
-              <Button variant="primary" icon={<FileSpreadsheet className="size-4" />}>
-                Export Excel
-              </Button>
-            </a>
-            <a href={`/api/export/expenses.csv${query}`} download>
-              <Button icon={<FileText className="size-4" />}>Expenses CSV</Button>
-            </a>
+            <DownloadButton path={`/export/report.xlsx${query}`} variant="primary" icon={<FileSpreadsheet className="size-4" />}>
+              Export Excel
+            </DownloadButton>
+            <DownloadButton path={`/export/expenses.csv${query}`} icon={<FileText className="size-4" />}>
+              Expenses CSV
+            </DownloadButton>
           </>
         }
       />

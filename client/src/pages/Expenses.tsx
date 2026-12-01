@@ -10,6 +10,7 @@ import { formatDate } from '../lib/format';
 import { Avatar, Button, Card, CategoryBadge, EmptyState, ErrorState, Input, Money, PageHeader, PageLoader, PartnerChip, Select, cx } from '../components/ui';
 import { ExpenseForm } from '../components/ExpenseForm';
 import { ExpenseDetail } from '../components/ExpenseDetail';
+import { DownloadButton } from '../lib/files';
 
 const KEYS = ['q', 'partner', 'category', 'from', 'to', 'sort', 'order', 'page'] as const;
 
@@ -50,7 +51,7 @@ export function ExpensesPage() {
   });
 
   const active = KEYS.filter((k) => !['sort', 'order', 'page'].includes(k) && filters[k]).length;
-  const exportHref = `/api/export/expenses.csv${qs({ q: filters.q, partner: filters.partner, category: filters.category, from: filters.from, to: filters.to })}`;
+  const exportPath = `/export/expenses.csv${qs({ q: filters.q, partner: filters.partner, category: filters.category, from: filters.from, to: filters.to })}`;
 
   return (
     <>
@@ -59,9 +60,9 @@ export function ExpensesPage() {
         subtitle="Every brand expense, who paid it, and when."
         actions={
           <>
-            <a href={exportHref} download>
-              <Button icon={<Download className="size-4" />}>Export CSV</Button>
-            </a>
+            <DownloadButton path={exportPath} icon={<Download className="size-4" />}>
+              Export CSV
+            </DownloadButton>
             <Button variant="primary" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>
               Add expense
             </Button>

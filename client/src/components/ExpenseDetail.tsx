@@ -7,6 +7,7 @@ import { COST_GROUPS, fileSize, formatDate, formatEGP, relativeTime } from '../l
 import { Avatar, Button, CategoryBadge, ConfirmDialog, Modal, PageLoader } from './ui';
 import { ExpenseForm } from './ExpenseForm';
 import { useToast } from './Toast';
+import { AttachmentAnchor, AttachmentImage } from '../lib/files';
 
 export function useExpenseDetail(id: number | null) {
   return useQuery({ queryKey: ['expense', id], queryFn: () => get<Expense>(`/expenses/${id}`), enabled: id != null });
@@ -116,25 +117,20 @@ export function ExpenseDetail({ id, onClose }: { id: number | null; onClose: () 
                   {e.attachments.map((a) => (
                     <li key={a.id} className="overflow-hidden rounded-xl border border-line">
                       {a.mimeType.startsWith('image/') && a.mimeType !== 'image/heic' ? (
-                        <a href={`/api/attachments/${a.id}`} target="_blank" rel="noreferrer">
-                          <img src={`/api/attachments/${a.id}`} alt={a.name} className="h-32 w-full bg-surface-2 object-cover" loading="lazy" />
-                        </a>
+                        <AttachmentAnchor id={a.id} name={a.name} className="block w-full" label={`Open ${a.name}`}>
+                          <AttachmentImage id={a.id} alt={a.name} className="h-32 w-full bg-surface-2 object-cover" />
+                        </AttachmentAnchor>
                       ) : (
-                        <a
-                          href={`/api/attachments/${a.id}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex h-32 items-center justify-center bg-surface-2 text-ink-3 hover:text-ink"
-                        >
+                        <AttachmentAnchor id={a.id} name={a.name} label={`Open ${a.name}`} className="flex h-32 w-full items-center justify-center bg-surface-2 text-ink-3 hover:text-ink">
                           {a.mimeType === 'application/pdf' ? <FileText className="size-8" /> : <ImageIcon className="size-8" />}
-                        </a>
+                        </AttachmentAnchor>
                       )}
                       <div className="flex items-center gap-2 px-3 py-2">
                         <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{a.name}</span>
                         <span className="text-xs text-ink-3">{fileSize(a.size)}</span>
-                        <a href={`/api/attachments/${a.id}?download=1`} className="rounded p-1 text-ink-3 hover:text-ink" aria-label={`Download ${a.name}`}>
+                        <AttachmentAnchor id={a.id} name={a.name} download className="rounded p-1 text-ink-3 hover:text-ink" label={`Download ${a.name}`}>
                           <Download className="size-3.5" />
-                        </a>
+                        </AttachmentAnchor>
                       </div>
                     </li>
                   ))}

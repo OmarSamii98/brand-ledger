@@ -14,5 +14,5 @@
     "allowImportingTsExtensions": false,
     "types": ["node", "vite/client"]
   },
-  "include": ["server", "client/src", "tests", "shared", "vite.config.ts"]
+  "include": ["server", "client/src", "tests", "shared", "scripts", "vite.config.ts"]
 }

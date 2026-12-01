@@ -6,6 +6,8 @@ import { useSession } from '../lib/session';
 import { COLOR_SWATCHES, fileSize, relativeTime } from '../lib/format';
 import { Avatar, Button, Card, CardHeader, Field, Input, PageHeader, cx } from '../components/ui';
 import { useToast } from '../components/Toast';
+import { IS_GITHUB } from '../lib/mode';
+import { DownloadButton } from '../lib/files';
 
 export function SettingsPage() {
   return (
@@ -72,8 +74,8 @@ function ProfileCard() {
         <Field label="Full name" error={errors.name}>
           <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} invalid={!!errors.name} />
         </Field>
-        <Field label="Email (used to sign in)" error={errors.email}>
-          <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} invalid={!!errors.email} />
+        <Field label="Email (used to sign in)" error={errors.email} hint={IS_GITHUB ? 'Set during setup — Partner 1 can change it by re-running setup.' : undefined}>
+          <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} invalid={!!errors.email} disabled={IS_GITHUB} />
         </Field>
         <Field label="Phone" error={errors.phone}>
           <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+20 …" />
@@ -92,6 +94,27 @@ function ProfileCard() {
 }
 
 function PasswordCard() {
+  if (IS_GITHUB) return <GitHubPasswordCard />;
+  return <ServerPasswordCard />;
+}
+
+function GitHubPasswordCard() {
+  return (
+    <Card>
+      <CardHeader title={<span className="flex items-center gap-2"><KeyRound className="size-4 text-ink-3" />Password</span>} />
+      <div className="space-y-2 px-5 pb-5 text-[13.5px] leading-relaxed text-ink-2">
+        <p>
+          Your password unlocks the encrypted key that lets this site read and save your brand’s data in its private GitHub repository. Nothing is stored in plain text.
+        </p>
+        <p>
+          To change a password, Partner 1 runs <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[12.5px]">npm run github:setup</code> again on their computer and chooses new passwords. Existing data is kept.
+        </p>
+      </div>
+    </Card>
+  );
+}
+
+function ServerPasswordCard() {
   const toast = useToast();
   const [cur, setCur] = useState('');
   const [next, setNext] = useState('');
@@ -184,6 +207,41 @@ function BrandCard() {
 }
 
 function BackupCard() {
+  if (IS_GITHUB) return <GitHubBackupCard />;
+  return <ServerBackupCard />;
+}
+
+function GitHubBackupCard() {
+  const { data: repoUrl } = useQuery({ queryKey: ['data-repo-url'], queryFn: () => import('../github/backend').then((m) => m.dataRepoUrl()) });
+  return (
+    <Card className="xl:col-span-2">
+      <CardHeader
+        title={<span className="flex items-center gap-2"><DatabaseBackup className="size-4 text-ink-3" />Backups & history</span>}
+        subtitle="Every change either partner makes is saved as a new version in your private GitHub data repository — a complete, permanent history you can roll back to."
+        action={
+          <DownloadButton path="/backups/download" variant="primary" icon={<Download className="size-4" />}>
+            Download backup now
+          </DownloadButton>
+        }
+      />
+      <div className="border-t border-line px-5 py-3 text-[12.5px] text-ink-3">
+        {repoUrl ? (
+          <>
+            Data repository:{' '}
+            <a href={`${repoUrl}/commits`} target="_blank" rel="noreferrer" className="font-medium text-ink underline-offset-2 hover:underline">
+              view full change history on GitHub
+            </a>{' '}
+            (receipts are in its <code className="font-mono">receipts/</code> folder).
+          </>
+        ) : (
+          'Loading…'
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function ServerBackupCard() {
   const { data } = useQuery({ queryKey: ['backups'], queryFn: () => get<{ name: string; size: number; createdAt: string }[]>('/backups') });
   return (
     <Card className="xl:col-span-2">

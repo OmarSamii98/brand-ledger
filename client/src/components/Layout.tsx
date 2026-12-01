@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { IS_GITHUB } from '../lib/mode';
 import { useQueryClient } from '@tanstack/react-query';
 import { Activity, ArrowLeftRight, BarChart3, LayoutDashboard, LogOut, Menu, Receipt, Settings, Tags, X } from 'lucide-react';
 import { useSession } from '../lib/session';
@@ -40,7 +41,7 @@ function Presence() {
         <p className="text-[11px] font-semibold tracking-wide text-ink-3 uppercase">Partners</p>
         <span className={cx('inline-flex items-center gap-1.5 text-[11px] font-medium', connected ? 'text-pos' : 'text-warn')}>
           <span className={cx('size-1.5 rounded-full', connected ? 'bg-pos' : 'bg-warn')} />
-          {connected ? 'Live' : 'Reconnecting'}
+          {connected ? (IS_GITHUB ? 'Synced' : 'Live') : 'Reconnecting'}
         </span>
       </div>
       <ul className="space-y-2">
@@ -50,16 +51,18 @@ function Presence() {
             <li key={p.id} className="flex items-center gap-2.5">
               <span className="relative">
                 <Avatar name={p.name} color={p.color} size="sm" />
-                <span
-                  className={cx('absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-surface', isOnline ? 'bg-pos' : 'bg-ink-3/50')}
-                  title={isOnline ? 'Online' : 'Offline'}
-                />
+                {!IS_GITHUB && (
+                  <span
+                    className={cx('absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-surface', isOnline ? 'bg-pos' : 'bg-ink-3/50')}
+                    title={isOnline ? 'Online' : 'Offline'}
+                  />
+                )}
               </span>
               <span className="min-w-0 flex-1 truncate text-[13px] text-ink">
                 {p.name}
                 {p.id === me.id && <span className="text-ink-3"> (you)</span>}
               </span>
-              <span className="text-[11px] text-ink-3">{isOnline ? 'online' : 'offline'}</span>
+              {!IS_GITHUB && <span className="text-[11px] text-ink-3">{isOnline ? 'online' : 'offline'}</span>}
             </li>
           );
         })}
@@ -71,10 +74,11 @@ function Presence() {
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { brandName, me } = useSession();
   const qc = useQueryClient();
+  const nav = useNavigate();
   const logout = async () => {
     await post('/auth/logout').catch(() => undefined);
     qc.clear();
-    window.location.href = '/login';
+    nav('/login', { replace: true });
   };
   return (
     <div className="flex h-full flex-col gap-5 p-4">
