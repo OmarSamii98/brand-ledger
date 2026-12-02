@@ -41,8 +41,10 @@ let lastSync = 0;
 let pollTimer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<Listener>();
 
-export function loadVault(): Promise<Vault | null> {
-  vaultPromise ??= fetch(`${import.meta.env.BASE_URL}vault.json`, { cache: 'no-store' })
+export function loadVault(fresh = false): Promise<Vault | null> {
+  if (fresh) vaultPromise = null;
+  // Cache-busting query: GitHub Pages' CDN may otherwise serve a copy up to 10 minutes old.
+  vaultPromise ??= fetch(`${import.meta.env.BASE_URL}vault.json?t=${Date.now()}`, { cache: 'no-store' })
     .then((r) => (r.ok ? (r.json() as Promise<Vault>) : null))
     .then((v) => (v && Array.isArray(v.entries) && v.entries.length ? v : null))
     .catch(() => null);
@@ -214,12 +216,15 @@ async function route(path: string, method: string, body: unknown, form: FormData
 }
 
 async function login({ email, password, remember }: { email: string; password: string; remember?: boolean }) {
-  const vault = await loadVault();
+  // Always re-read the vault: passwords may have been reset since this page was opened.
+  const vault = await loadVault(true);
   if (!vault) throw new ApiProblem(400, 'This workspace has not been set up yet.');
   const h = await hashEmail(String(email ?? ''));
   const entry = vault.entries.find((e) => e.emailHash === h);
+  // Setup trims passwords, so trim here too (pasting often adds a trailing space or newline).
+  const pw = String(password ?? '').trim();
   // Always run the key derivation so timing doesn't reveal which emails exist.
-  const secret = await openSecret(entry ?? vault.entries[0], entry ? String(email) : '', String(password ?? ''));
+  const secret = await openSecret(entry ?? vault.entries[0], entry ? String(email) : '', pw);
   if (!entry || !secret) throw new ApiProblem(401, 'Incorrect email or password.');
   signOutLocal();
   session = { token: secret.token, slot: secret.slot };
