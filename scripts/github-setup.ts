@@ -120,13 +120,24 @@ async function main() {
       expires_in: 'none',
       contents: 'write',
     }).toString();
-  console.log(bold('Step 1 — create the access key (one time)'));
-  console.log('A GitHub page is opening. On it:');
-  console.log(`  • Repository access → ${bold('Only select repositories')} → pick ${bold(cfg.dataRepo)}`);
-  console.log(`  • Permissions → Repository → ${bold('Contents: Read and write')} (should be pre-selected)`);
-  console.log(`  • Click ${bold('Generate token')} and copy it.`);
-  console.log(dim(`  (If the page didn't open: ${tokenUrl})\n`));
-  openBrowser(tokenUrl);
+  const resetMode = argv.includes('--reset');
+  if (resetMode) {
+    const listUrl = 'https://github.com/settings/personal-access-tokens';
+    console.log(bold('Password reset — step 1: get a fresh access key'));
+    console.log('Your GitHub tokens page is opening. On it:');
+    console.log(`  • Click ${bold(`Brand Ledger (${cfg.dataRepo})`)}`);
+    console.log(`  • Click ${bold('Regenerate token')} → confirm → copy the new key`);
+    console.log(dim(`  (If the page didn't open: ${listUrl})\n`));
+    openBrowser(listUrl);
+  } else {
+    console.log(bold('Step 1 — create the access key (one time)'));
+    console.log('A GitHub page is opening. On it:');
+    console.log(`  • Repository access → ${bold('Only select repositories')} → pick ${bold(cfg.dataRepo)}`);
+    console.log(`  • Permissions → Repository → ${bold('Contents: Read and write')} (should be pre-selected)`);
+    console.log(`  • Click ${bold('Generate token')} and copy it.`);
+    console.log(dim(`  (If the page didn't open: ${tokenUrl})\n`));
+    openBrowser(tokenUrl);
+  }
 
   let repo: GitHubRepo;
   let token = '';
@@ -153,7 +164,7 @@ async function main() {
     console.log(bold('Step 2 — existing workspace found'));
     console.log(`  Brand: ${ledger.brandName}`);
     console.log(`  Expenses recorded: ${ledger.expenses.filter((e) => !e.deletedAt).length}`);
-    console.log('  Your data will be kept. You can update sign-in emails and set new passwords.\n');
+    console.log('  Your data is kept. Only the sign-in passwords are replaced.\n');
   } else {
     console.log(bold('Step 2 — your workspace'));
     const pre = async (f: string, q: string, valid?: (v: string) => string | null) => {
@@ -179,7 +190,7 @@ async function main() {
   }
 
   const partners = [...ledger.partners].sort((a, b) => a.slot - b.slot);
-  if (existing) {
+  if (existing && argv.includes('--change-emails')) {
     for (const p of partners) {
       p.email = (await askRequired(`  Sign-in email for ${p.name}`, p.email, emailOk)).toLowerCase();
     }
