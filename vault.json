@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "brandName": "Our Clothing Brand",
+  "owner": "OmarSamii98",
+  "repo": "brand-ledger-data",
+  "branch": "main",
+  "entries": [
+    {
+      "emailHash": "f9f2d0218e889ec584656501981018a0b69a85dfe6f9ff11218b47ae0dfd395c",
+      "slot": 1,
+      "salt": "3T/iSJbSpbpnuqCjyqOdfg==",
+      "iv": "j1oT+/owS9amAFJD",
+      "data": "aDVtRu/ht26AQsdMSxBm6wSTl7klvkOL+HGN5WMR9QRrr+HP04+23GE615Y0s8FHaWMvkF6yA7Wws/Quv23nkgwjuaLVvIzjEYgA46sRrL4hj5cndNSjoJiW/CxlGFTa/DiPQUXnOGEfdAed++Oj6r6ChFHXTjKu2MAXWaOSRYOXEQ==",
+      "iterations": 600000
+    },
+    {
+      "emailHash": "f545317c66a56dfb2b94d852db87cdf830ae7e5c095007c8499209d2fec9dd55",
+      "slot": 2,
+      "salt": "dK4yQYZn31lk3856kZydQA==",
+      "iv": "DqSXzxnb/WUpEtL7",
+      "data": "5XlRyTRq5hoHF1n0YafoOnRPYh4CPsYC7ems+sZwhXkuYcvf85CjdSQFzfIoH1cX7yLFCOy/zIBPykGsyU9eweCj++aYK47IKnrebhuut/oJlwrr4bNIwv1Vm8THPljJYU3ygIcxevdYD9suhorUYeP3eFEvLJnNEDcIQvNOMdmWDg==",
+      "iterations": 600000
+    }
+  ]
+}
