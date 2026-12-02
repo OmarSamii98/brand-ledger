@@ -107,7 +107,7 @@ function GitHubPasswordCard() {
           Your password unlocks the encrypted key that lets this site read and save your brand’s data in its private GitHub repository. Nothing is stored in plain text.
         </p>
         <p>
-          To change a password, Partner 1 runs <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[12.5px]">npm run github:setup</code> again on their computer and chooses new passwords. Existing data is kept.
+          To change a password, run <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[12.5px]">npm.cmd run change-password</code> in the project folder on Partner 1’s computer. It asks for the current and new password and only changes that one partner’s sign-in. Forgotten passwords are reset by re-running <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[12.5px]">npm.cmd run github:setup</code>. Data is always kept.
         </p>
       </div>
     </Card>

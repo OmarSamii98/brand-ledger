@@ -21,6 +21,12 @@ npm.cmd run github:setup
 
 It opens GitHub to create the access key (choose *Only select repositories → brand-ledger-data*, *Contents: Read and write*), then asks for the brand name and both partners' names, emails and passwords, saves the data and publishes the site. Re-run it anytime to **change passwords or sign-in emails**; existing data is kept.
 
+**Change one partner's password** (no GitHub key needed; asks for the current and new password):
+
+```powershell
+npm.cmd run change-password -- --email partner@example.com
+```
+
 Publish code changes with `npm.cmd run deploy:pages`. (`npm.cmd` avoids PowerShell's script-execution policy; `npm` works in other shells.)
 
 **Security notes:** use strong passwords (at least 10 characters, enforced). The encrypted vault is public, so a weak password could be guessed offline, and that would expose only the data repo. If you ever suspect that, revoke the key in GitHub → Settings → Developer settings → Fine-grained tokens and re-run setup.

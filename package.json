@@ -14,7 +14,8 @@
     "reset-password": "node --disable-warning=ExperimentalWarning --import tsx server/scripts/reset-password.ts",
     "build:pages": "vite build --mode github",
     "deploy:pages": "node --import tsx scripts/deploy-pages.ts",
-    "github:setup": "node --disable-warning=ExperimentalWarning --import tsx scripts/github-setup.ts"
+    "github:setup": "node --disable-warning=ExperimentalWarning --import tsx scripts/github-setup.ts",
+    "change-password": "node --disable-warning=ExperimentalWarning --import tsx scripts/change-password.ts"
   },
   "keywords": [],
   "author": "",
