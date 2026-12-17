@@ -12,8 +12,8 @@ import { sealSecret, type Vault } from '../shared/vault';
 
 // Throwaway test accounts for the mock only.
 const TEST_ACCOUNTS = [
-  { name: 'Omar', email: 'omar@brand.test', password: 'MockTest-Omar-1' },
-  { name: 'Partner B', email: 'partnerb@brand.test', password: 'MockTest-PartnerB-1' },
+  { name: 'Omar Sami', email: 'omar@brand.test', password: 'MockTest-Omar-1' },
+  { name: 'Mohammed Tamer', email: 'partnerb@brand.test', password: 'MockTest-PartnerB-1' },
 ];
 const TOKEN = 'mock-token-not-real';
 const dist = path.resolve('client/dist-pages');

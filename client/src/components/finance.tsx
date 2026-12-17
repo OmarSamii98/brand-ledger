@@ -78,9 +78,9 @@ export function BalanceTable({ finance }: { finance: FinanceSummary }) {
           <tr className="border-b border-line">
             <th className="py-3 pr-4 pl-5 text-left text-[12px] font-medium tracking-wide text-ink-3 uppercase">Financial information</th>
             {ps.map((p) => (
-              <th key={p.id} className="px-5 py-3 text-right">
-                <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-ink">
-                  <span className="size-2 rounded-full" style={{ background: colorOf(p.id) }} />
+              <th key={p.id} className="px-5 py-3 text-right whitespace-nowrap">
+                <span className="inline-flex items-center gap-2 text-[13px] font-semibold whitespace-nowrap text-ink">
+                  <span className="size-2 shrink-0 rounded-full" style={{ background: colorOf(p.id) }} />
                   {p.name}
                 </span>
               </th>
