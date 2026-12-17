@@ -24,6 +24,8 @@ export function ExpensesPage() {
   const filters = useMemo(() => Object.fromEntries(KEYS.map((k) => [k, params.get(k) ?? ''])) as Record<(typeof KEYS)[number], string>, [params]);
   const sort = filters.sort || 'date';
   const order = filters.order || 'desc';
+  const orderLabel =
+    sort === 'amount' ? (order === 'desc' ? 'Highest first' : 'Lowest first') : order === 'desc' ? 'Newest first' : 'Oldest first';
 
   // Debounced search box
   const [search, setSearch] = useState(filters.q);
@@ -72,12 +74,13 @@ export function ExpensesPage() {
 
       {/* Filters */}
       <Card className="mb-4 p-3">
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1.3fr_auto_auto_auto]">
-          <div className="relative sm:col-span-2 lg:col-span-1">
+        {/* Each control keeps its natural width so its text is never cut off; the row wraps instead. */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative w-full sm:min-w-[300px] sm:flex-[1_1_300px]">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" />
             <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search title, description, notes…" className="pl-9" aria-label="Search expenses" />
           </div>
-          <Select value={filters.partner} onChange={(e) => update({ partner: e.target.value })} aria-label="Filter by partner">
+          <Select value={filters.partner} onChange={(e) => update({ partner: e.target.value })} aria-label="Filter by partner" className="sm:w-auto">
             <option value="">All partners</option>
             {partners.map((p) => (
               <option key={p.id} value={p.id}>
@@ -85,7 +88,7 @@ export function ExpensesPage() {
               </option>
             ))}
           </Select>
-          <Select value={filters.category} onChange={(e) => update({ category: e.target.value })} aria-label="Filter by category">
+          <Select value={filters.category} onChange={(e) => update({ category: e.target.value })} aria-label="Filter by category" className="sm:w-auto">
             <option value="">All categories</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
@@ -94,21 +97,28 @@ export function ExpensesPage() {
               </option>
             ))}
           </Select>
-          <Input type="date" value={filters.from} onChange={(e) => update({ from: e.target.value })} aria-label="From date" title="From date" />
-          <Input type="date" value={filters.to} onChange={(e) => update({ to: e.target.value })} aria-label="To date" title="To date" />
-          <div className="flex gap-2">
-            <Select value={sort} onChange={(e) => update({ sort: e.target.value })} aria-label="Sort by" className="min-w-[112px]">
-              <option value="date">Date</option>
-              <option value="amount">Amount</option>
-              <option value="created">Recently added</option>
+          <label className="flex w-full items-center gap-2 sm:w-auto">
+            <span className="w-10 shrink-0 text-[13px] text-ink-3 sm:w-auto">From</span>
+            <Input type="date" value={filters.from} onChange={(e) => update({ from: e.target.value })} aria-label="From date" className="sm:w-auto" />
+          </label>
+          <label className="flex w-full items-center gap-2 sm:w-auto">
+            <span className="w-10 shrink-0 text-[13px] text-ink-3 sm:w-auto">To</span>
+            <Input type="date" value={filters.to} onChange={(e) => update({ to: e.target.value })} aria-label="To date" className="sm:w-auto" />
+          </label>
+          <div className="flex w-full gap-2 sm:w-auto">
+            <Select value={sort} onChange={(e) => update({ sort: e.target.value })} aria-label="Sort by" className="flex-1 sm:w-auto sm:flex-none">
+              <option value="date">Sort by date</option>
+              <option value="amount">Sort by amount</option>
+              <option value="created">Sort by recently added</option>
             </Select>
             <Button
-              className="w-10 shrink-0 px-0"
+              className="shrink-0"
               onClick={() => update({ order: order === 'desc' ? 'asc' : 'desc' })}
-              aria-label={order === 'desc' ? 'Descending — switch to ascending' : 'Ascending — switch to descending'}
-              title={order === 'desc' ? 'Highest / newest first' : 'Lowest / oldest first'}
+              aria-label={`${orderLabel} — click to reverse`}
+              title="Click to reverse the order"
+              icon={order === 'desc' ? <ArrowDownWideNarrow className="size-4" /> : <ArrowUpNarrowWide className="size-4" />}
             >
-              {order === 'desc' ? <ArrowDownWideNarrow className="size-4" /> : <ArrowUpNarrowWide className="size-4" />}
+              {orderLabel}
             </Button>
           </div>
         </div>
